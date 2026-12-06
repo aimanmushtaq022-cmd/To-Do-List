@@ -24,13 +24,17 @@ public class DashboardActivity extends AppCompatActivity {
         findViewById(R.id.card_profile).setOnClickListener(v -> openProfile());
         findViewById(R.id.btn_profile_top).setOnClickListener(v -> openProfile());
 
+        // My Tasks opens the Assignment 3 screen (list, tabs, drawer, menus)
+        findViewById(R.id.card_tasks).setOnClickListener(v ->
+                startActivity(new Intent(this, TasksActivity.class)));
+
         // Other modules show a short message (placeholders)
         int[] cardIds = {
-                R.id.card_tasks, R.id.card_calendar, R.id.card_notes,
+                R.id.card_calendar, R.id.card_notes,
                 R.id.card_reminders, R.id.card_settings
         };
         int[] nameIds = {
-                R.string.module_tasks, R.string.module_calendar, R.string.module_notes,
+                R.string.module_calendar, R.string.module_notes,
                 R.string.module_reminders, R.string.module_settings
         };
         for (int i = 0; i < cardIds.length; i++) {

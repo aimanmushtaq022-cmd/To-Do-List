@@ -47,3 +47,21 @@ Registering a new account replaces the demo account (single local user, stored i
 
 ## Tech
 Java, XML, Material Components, AndroidX (min SDK 24).
+
+
+## Assignment 3: New Features
+
+Assignment 3 extends the Assignment 2 app without breaking any existing screen.
+
+- **Adapter:** custom `TaskAdapter` (RecyclerView) displays tasks using the `item_task.xml` row layout.
+- **Data source:** internal data. `TaskRepository` keeps an in-memory `ArrayList<Task>` with 8 sample tasks (add, delete, filter by status).
+- **Options menu:** toolbar menu with Add sample task, Clear completed and About.
+- **Context menu:** long press a task for Mark as done/pending, Edit, Delete.
+- **Popup menu:** tap the three dots on a task for the same actions.
+- **Tab navigation:** All, Pending and Completed tabs filter the task list.
+- **Navigation drawer:** switch between task lists and open Dashboard, Profile or Logout.
+
+### Navigation flow
+
+Splash, then Login, then Dashboard, then tap **My Tasks** to open `TasksActivity`.
+From TasksActivity, use the drawer (top left) to go to Dashboard, Profile or Logout.
