@@ -65,3 +65,11 @@ Assignment 3 extends the Assignment 2 app without breaking any existing screen.
 
 Splash, then Login, then Dashboard, then tap **My Tasks** to open `TasksActivity`.
 From TasksActivity, use the drawer (top left) to go to Dashboard, Profile or Logout.
+
+## API Integration
+
+- API used: DummyJSON (https://dummyjson.com/todos)
+- Library: Retrofit 2 with Gson converter
+- Files added: TodoItem.java, TodoResponse.java, ApiService.java, RetrofitClient.java
+- Feature: Options menu > "Fetch from API" loads 10 short tasks from the API into the task list
+- Permission added: INTERNET
