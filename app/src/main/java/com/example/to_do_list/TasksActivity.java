@@ -26,7 +26,14 @@ import com.google.android.material.tabs.TabLayout;
 import java.util.ArrayList;
 import java.util.List;
 
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class TasksActivity extends AppCompatActivity implements TaskAdapter.TaskActionListener {
+
+    private static final int MAX_TITLE_LENGTH = 25;
+    private static final int MAX_API_TASKS = 10;
 
     private DrawerLayout drawerLayout;
     private TabLayout tabLayout;
@@ -152,6 +159,9 @@ public class TasksActivity extends AppCompatActivity implements TaskAdapter.Task
             loadTasks();
             Toast.makeText(this, "Completed tasks cleared", Toast.LENGTH_SHORT).show();
             return true;
+        } else if (id == R.id.action_fetch_api) {
+            fetchTasksFromApi();
+            return true;
         } else if (id == R.id.action_about) {
             new AlertDialog.Builder(this)
                     .setTitle("About")
@@ -161,6 +171,56 @@ public class TasksActivity extends AppCompatActivity implements TaskAdapter.Task
             return true;
         }
         return false;
+    }
+
+    // ---------- API call (Retrofit) ----------
+    private void fetchTasksFromApi() {
+        Toast.makeText(this, "Fetching tasks from API...", Toast.LENGTH_SHORT).show();
+
+        ApiService api = RetrofitClient.getApiService();
+        api.getTodos().enqueue(new Callback<TodoResponse>() {
+            @Override
+            public void onResponse(Call<TodoResponse> call, Response<TodoResponse> response) {
+                if (response.isSuccessful() && response.body() != null
+                        && response.body().getTodos() != null) {
+                    List<TodoItem> items = response.body().getTodos();
+                    int added = 0;
+                    for (TodoItem item : items) {
+                        if (added >= MAX_API_TASKS) {
+                            break;
+                        }
+                        String title = item.getTitle();
+                        // Only take tasks whose full name is already short
+                        if (title == null || title.length() > MAX_TITLE_LENGTH) {
+                            continue;
+                        }
+                        boolean exists = false;
+                        for (Task t : TaskRepository.getAll()) {
+                            if (title.equals(t.getTitle())) {
+                                exists = true;
+                                break;
+                            }
+                        }
+                        if (!exists) {
+                            TaskRepository.add(title, "Loaded from API", item.isCompleted());
+                            added++;
+                        }
+                    }
+                    loadTasks();
+                    Toast.makeText(TasksActivity.this,
+                            added + " tasks loaded from API", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(TasksActivity.this,
+                            "Server error: " + response.code(), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<TodoResponse> call, Throwable t) {
+                Toast.makeText(TasksActivity.this,
+                        "API failed: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     // ---------- Context menu ----------
